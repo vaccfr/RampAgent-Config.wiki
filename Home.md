@@ -1,6 +1,6 @@
 # Airport Config JSON File Documentation
 
-NeoSTAND uses per-airport configuration files (placed in `Documents/NeoRadar/Plugins/NeoSTAND`) to control how stands are assigned to arriving aircraft. Each airport has its own config file, named according to its ICAO code (e.g., `LFPG.json`).
+Ramp Agent uses per-airport configuration files to control how stands are assigned to arriving aircraft. Each airport has its own config file, named according to its ICAO code (e.g., `LFPG.json`).
 
 Below is a guide to the structure and available options in these JSON files.
 
@@ -15,6 +15,9 @@ A minimal config file looks like:
   "version": "1.0.0",
   "ICAO": "LFPG",
   "Coordinates": "43.633086:1.369442:5000",
+  "Hoppie": {
+    "MessageTemplate": "LFPG GATE INFO EXPECT TERMINAL {terminal}"
+  },
   "STAND": {
     "A01": {
       "Coordinates": "43.633086:1.369442:25",
@@ -35,6 +38,13 @@ A minimal config file looks like:
 - **Coordinates**:  
   *Type*: string  
   *Description*: Center coordinates of airport + radius of airport in meters
+
+- **Hoppie**:
+  *Type*: Object  
+  *Description*: formatting of Telex message sent to pilots  
+  *Properties*:  
+    *MessageTemplate*: uppercase string containing {terminal} and can contain {briefingUrl} and {info} that will be substituted dynamically.  
+    *BriefingUrl*: uppercase string of pilot briefing URL if available  
 
 - **STAND**:  
   *Type*: object  
@@ -123,6 +133,11 @@ Each stand in the `STAND` section can define the following options:
 - *Description*: Used to consider "stand" as an apron containing multiple unnamed stands.
 - *Parameters*: `Size`: integer, max allowed aircraft in apron (2->100), *Optional* Coordinates: array of "lat:lon" (3->10) used to define apron.
 - *Behavior*: If defined, the "stand" is not considered occupied when assigned to a pilot until Size is reached, hence it can be assigned to multiple. Used to depict Terminal/Apron assignation instead of specific stand number.
+
+### `Info`
+- *Type*: string
+- *Description*: Uppercase string that will be appended to telex message in place of {info}
+
 ---
 
 ## Example
@@ -132,6 +147,10 @@ Each stand in the `STAND` section can define the following options:
   "version": "v1.0.0",
   "ICAO": "LFBO",
   "Coordinates": "43.633086:1.369442:3000",
+  "Hoppie": {
+    "MessageTemplate": "LFBO GATE INFO EXPECT GATE {terminal} {info} BRIEFING {briefingUrl}",
+    "BriefingUrl": "VATS.IM/LFBOBRIEF"
+  }
   "Stands": {
     "V10": {
       "Coordinates": "43.633086:1.369442:25",
@@ -145,7 +164,9 @@ Each stand in the `STAND` section can define the following options:
       ],
       "Code": "ABC",
       "Block": ["V11"],
-      "Priority": -1
+      "Priority": -1,
+      "Terminal": "V10",
+      "Info": "JETBRIDGE AVAIL"
     },
   } 
 }
